@@ -1,35 +1,50 @@
 # bmac-MavicFlightControl for Android
 
-Offline rectangular survey simulator for planning Air 2S photography. Original project source is provided under Apache License 2.0. DJI binaries and Map Pilot Pro code are excluded.
+Offline survey planner and simulator for planning DJI Air 2S photography. Original clean-room source under Apache License 2.0. DJI binaries and Map Pilot Pro code, text or assets are not included.
 
 ## Install on Android 8 or newer
 
-Search for `4398tuef9wj/bmac-MavicFlightControl` in Komi Store or download [bmac-MavicFlightControl.apk](https://github.com/4398tuef9wj/bmac-MavicFlightControl/releases/latest/download/bmac-MavicFlightControl.apk). The app appears as **bmac-MavicFlightControl**. It runs offline without an aircraft and cannot fly a drone or trigger a camera.
+Search for `4398tuef9wj/bmac-MavicFlightControl` in Komi Store or download [bmac-MavicFlightControl.apk](https://github.com/4398tuef9wj/bmac-MavicFlightControl/releases/latest/download/bmac-MavicFlightControl.apk). The app appears as **bmac-MavicFlightControl**. It runs offline without an aircraft and cannot fly a drone, upload a DJI mission or trigger a camera.
 
-This app installs separately from the original 0.1 preview. Official releases starting with 0.1.1 use a dedicated signing key.
+This app installs separately from the original 0.1 preview. Official releases use a dedicated signing key; preview APKs built with `build.sh` use a temporary key, so uninstall the old preview before installing a new preview build. Save exports first.
+
+## What it does
+
+- **Mission modes**: Grid, Linear corridor, Orbit and Vertical facade, matching the mission types Map Pilot Pro exposes for virtual-stick aircraft like the Air 2S. Spot Check, Sampling, Normal, Stop to Image and Active Connect are deliberately absent because the reviewed app blocks or hides them for this aircraft or they are unavailable.
+- **Camera model**: DJI Air 2S (8.4 mm lens, 5472 × 3648 sensor, 2.4 µm pixels, 20 MP) is the default. A legacy Generic 22 mm (36 × 24 mm sensor) preset is kept for older plans. The planner reports ground resolution (GSD), JPEG storage estimate and camera write-cadence speed limits (2.0–4.0 s).
+- **Capture logic**: the default "Distance trigger" models Map Pilot Pro's 95% photo-spacing rule. "Stop & shoot (what-if)" models stopping and 5 s per photo, but is labelled as a what-if because Map Pilot Pro hides Stop to Image for Air 2S / virtual-stick control.
+- **Terrain awareness**: import an offline CSV of `latitude, longitude, ground elevation_m`. Regular grids are interpolated bilinearly; other point sets use nearest-sample weighting. The planner adjusts waypoint altitudes for terrain, samples every ~30 m along the route, and checks Map Pilot Pro's 500 m / -200 m relative limits, 60 m terrain-aware low-altitude advice, and suggested return-to-home height (terrain max + AGL + 40 m). One row is treated as constant ground elevation.
+- **Estimates and checks**: route length, survey time, mission time including modelled climb, descent and return to start, battery-pack count against a 15-minute allowance (Map Pilot Pro's default), storage, photo count, cadence, low/high altitude, overlap and terrain warnings.
+- **Simulation**: Run 10×, Pause, Resume, Reset, Replay, a scrub bar for paused progress, and photo counters. Stop & shoot adds the 5 s dwell in the simulation. Simulation pauses when the app leaves the foreground.
+- **Exports and presets**: export a GIS preview route and numbered photo points as GeoJSON or KML. Save and load up to eight named presets on the device. A victory-lap option adds the survey perimeter after a Grid or Linear survey.
 
 ## Try the example
 
-Press Run 10×. The gold marker follows the grid and mint dots count simulated exposures. The default 150 × 220 m example produces eight tracks and 144 exposure points. Press Pause to inspect progress or Reset to restart. Simulation pauses when the app leaves the foreground.
+The default plan is a 150 × 220 m Grid at 60 m AGL, 4 m/s, 75/75% overlap, Air 2S camera, 95% distance trigger. It produces 8 passes and 120 exposure points (15 per pass) over a 1,910 m route: about 8.0 minutes of survey time, 9.6 minutes estimated with modelled climb, descent and 150 m return, 1,003 MB of JPEG files and 1 battery pack. Press **Run 10×**. The gold marker follows the route, mint dots count simulated exposures, and the scrub bar shows progress. Press **Pause** to inspect or drag the scrub bar.
 
-For another site, enter the latitude and longitude of the first corner in decimal degrees. The first run goes up the diagram at your bearing clockwise from true north. The survey extends to the right of that run. Apply grid before exporting. Coordinates initially shown are examples. Export writes the applied route and numbered exposure points to GeoJSON using Android's file picker. Open the file in GIS software to review it. It contains location data and is not a flight mission.
+The example `example.geojson` in the repository is generated by the build from this default plan. Coordinates initially shown are examples. For another site, enter the latitude and longitude of the first corner in decimal degrees. The first run goes up the diagram at the bearing clockwise from true north; the survey extends to the right. Apply settings before exporting. Exports contain location data and are not flight missions.
 
-## What the model assumes
+## What the models assume
 
-Straight passes alternate directions. The first and last run lie on the edges. The calculator rounds up the number of spaces so both requested overlaps are minimums in the ideal model. Footprint assumes a 22 mm equivalent lens and 3:2 landscape nadir framing over level ground. GPS conversion uses a local spherical approximation. The simulator counts every planned exposure crossed, even if several are crossed in a single animation frame. No exposures on connecting segments except their endpoints. The two-second warning is illustrative, not a camera guarantee.
+- Footprint = height / focal length × sensor dimension. Air 2S at 60 m: about 93.8 × 62.5 m. GSD = height × pixel pitch / focal length. Coordinates use a local spherical approximation.
+- Distance-trigger mode spaces shots at 95% of the nominal along-track spacing, so actual overlap is slightly higher than requested. Orbit uses a fixed image count and closes the full circle. Vertical mode scans facade columns up and down between the lower and upper altitude at the given stand-off distance.
+- Mission time adds climb at `height / 3`, descent at `height / 1.5`, return from the last route point to the start, and 5 s per photo in Stop & shoot mode. It excludes takeoff, acceleration, turn dynamics, wind, battery voltage, obstacle avoidance and landing. The battery count is an estimate, not an automatic split into sub-flights.
+- Orbit and Vertical geometry are original planning implementations based on the reviewed app's exposed parameters, not copies of its route generator. Estimates and checks are planning aids, not flight measurements.
+- Terrain CSV data is supplied by the user and is not a certified elevation dataset. Flat ground is assumed when no terrain is loaded or terrain awareness is off.
+- No map tiles, offline basemap packing, barriers, airspace, wind, live camera feedback, DJI registration, aircraft link or control commands. The optional `adapter/DjiReadout.java` only reads cached coordinates when compiled separately with a supplied DJI SDK 4.18 JAR and is excluded from the APK.
 
-Time excludes turn dynamics, climb, takeoff, return and landing. No map, terrain, obstacles, airspace, battery or camera feedback. Never use the output as an executable route. No Android permissions, DJI registration, aircraft link, control commands or actual photography in this APK.
+Never use the output as an executable route. See [MAPPILOT_FEATURE_MATRIX.md](MAPPILOT_FEATURE_MATRIX.md) for the clean-room feature comparison and evidence pointers.
 
 ## Build and checks
 
-Use Linux, JDK 21, Python 3, Android SDK build tools 36.0.0 and platform android-37.0. Set JAVA_HOME and ANDROID_HOME. From this folder run:
+Use Linux, JDK 21, Python 3, Android SDK build tools 36.0.0 and platform android-37.0. Set `JAVA_HOME` and `ANDROID_HOME`. From this folder run:
 
     bash build.sh
 
-The build tests 264 configurations, an oversized grid rejection and the example export. By default it generates bmac-MavicFlightControl.apk with a new temporary development signing key each time. Builds signed with different keys require uninstalling the old preview before installing the next one. Save any exports first.
+Tests cover Air 2S camera geometry, 240 grid configurations across bearings and widths, 15,000-photo rejection, all four mission modes, victory lap, terrain parsing and interpolation, terrain-aware planning and limit warnings, stop-and-shoot dwell timing, simulation, seek/resume, GeoJSON/KML exports and preset round-trips. The build checks the generated `example.geojson` structurally and writes `bmac-MavicFlightControl.apk`.
 
-To sign your own releases, set SIGNING_KEY to your private PKCS#8 DER key path and SIGNING_CERT to the matching PEM certificate path. Keep both outside the checkout.
+To sign your own releases, set `SIGNING_KEY` to your private PKCS#8 DER key path and `SIGNING_CERT` to the matching PEM certificate path. Keep both outside the checkout. The optional adapter compile-check runs when `DJI_JAR` points at the DJI 4.18 provided JAR. No DJI key is needed for this simulator.
 
-The optional adapter/DjiReadout.java reads cached Air 2S coordinates from a supplied DJI SDK Aircraft. Set DJI_JAR to the absolute path of the DJI 4.18 provided JAR to compile-check it during the build. It is excluded from the APK. No DJI key is needed for this simulator. Real use would need a registered DJI app, SDK runtime and connection lifecycle, telemetry validation, flight and camera control, pilot override and loss-of-link testing. Version 0.1 completed the example on an Android 8 x86 emulator. Physical device and live flight testing are outstanding.
+Real use would need a registered DJI app, SDK runtime and connection lifecycle, telemetry validation, flight and camera control, pilot override and loss-of-link testing. Physical device and live flight testing are outstanding.
 
-DJI reference https://github.com/dji-sdk/Mobile-SDK-Android
+DJI reference: https://github.com/dji-sdk/Mobile-SDK-Android

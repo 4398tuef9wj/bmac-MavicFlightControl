@@ -8,7 +8,7 @@ javac --release 8 -cp "$A" -d "$O/classes" src/*.java
 if [ -n "${DJI_JAR:-}" ]; then javac --release 8 -cp "$A:$DJI_JAR" -d "$O" adapter/*.java; fi
 javac --release 8 -cp "$O/classes" -d "$O" test/*.java
 java -ea -cp "$O:$O/classes" Test > "$O/check.json"
-python3 -c 'import json,sys; f=json.load(open(sys.argv[1]))["features"];assert len(f)==145 and len(f[0]["geometry"]["coordinates"])==16' "$O/check.json"
+python3 -c 'import json,sys; f=json.load(open(sys.argv[1]))["features"];p=f[0]["properties"];assert len(f)==121 and p["photo_count"]==120 and p["mission_type"]=="GRID" and p["camera"]=="air2s" and f[0]["geometry"]["type"]=="LineString" and sum(1 for x in f if x["geometry"]["type"]=="Point")==120' "$O/check.json"
 cp "$O/check.json" example.geojson
 aapt2 compile --dir res -o "$O/res.zip"
 aapt2 link -I "$A" --manifest AndroidManifest.xml -o "$O/base.apk" "$O/res.zip"
