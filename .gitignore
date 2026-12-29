@@ -1,0 +1,12 @@
+*.apk
+*.idsig
+*.pk8
+*.pem
+*.keystore
+*.jks
+*.jar
+*.aar
+*.geojson
+*.log
+local.properties
+.env*
