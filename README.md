@@ -1,12 +1,12 @@
-# bmac-MavicFlightControl | FieldGrid for Android
+# bmac-MavicFlightControl for Android
 
 Offline rectangular survey simulator for planning Air 2S photography. Original project source is provided under Apache License 2.0. DJI binaries and Map Pilot Pro code are excluded.
 
 ## Install on Android 8 or newer
 
-Search for `4398tuef9wj/bmac-MavicFlightControl` in Komi Store or download [FieldGrid.apk](https://github.com/4398tuef9wj/bmac-MavicFlightControl/releases/latest/download/FieldGrid.apk). The app appears as **FieldGrid**. It runs offline without an aircraft and cannot fly a drone or trigger a camera.
+Search for `4398tuef9wj/bmac-MavicFlightControl` in Komi Store or download [bmac-MavicFlightControl.apk](https://github.com/4398tuef9wj/bmac-MavicFlightControl/releases/latest/download/bmac-MavicFlightControl.apk). The app appears as **bmac-MavicFlightControl**. It runs offline without an aircraft and cannot fly a drone or trigger a camera.
 
-If Android reports a signature conflict with the original 0.1 preview, save exports and uninstall that preview first. Official releases starting with 0.1.1 use a dedicated signing key.
+This app installs separately from the original 0.1 preview. Official releases starting with 0.1.1 use a dedicated signing key.
 
 ## Try the example
 
@@ -26,7 +26,7 @@ Use Linux, JDK 21, Python 3, Android SDK build tools 36.0.0 and platform android
 
     bash build.sh
 
-The build tests 264 configurations, an oversized grid rejection and the example export. By default it generates FieldGrid.apk with a new temporary development signing key each time. Builds signed with different keys require uninstalling the old preview before installing the next one. Save any exports first.
+The build tests 264 configurations, an oversized grid rejection and the example export. By default it generates bmac-MavicFlightControl.apk with a new temporary development signing key each time. Builds signed with different keys require uninstalling the old preview before installing the next one. Save any exports first.
 
 To sign your own releases, set SIGNING_KEY to your private PKCS#8 DER key path and SIGNING_CERT to the matching PEM certificate path. Keep both outside the checkout.
 

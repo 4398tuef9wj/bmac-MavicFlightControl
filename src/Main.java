@@ -1,4 +1,4 @@
-package media.bmac.fieldgrid;
+package media.bmac.mavicflightcontrol;
 import android.app.*;
 import android.content.*;
 import android.graphics.*;
@@ -127,7 +127,7 @@ public class Main extends Activity {
       return i;
     });
     label(root, "BMAC.MEDIA    /    AIR 2S     •     SIMULATION", 12, MINT).setLetterSpacing(.08f);
-    label(root, "FieldGrid", 30, WHITE).setTypeface(Typeface.DEFAULT_BOLD);
+    label(root, "bmac-MavicFlightControl", 22, WHITE).setTypeface(Typeface.DEFAULT_BOLD);
     stats = label(root, "", 15, WHITE);
     note = label(root, "", 13, GOLD);
     plot = new Plot();
@@ -155,7 +155,7 @@ public class Main extends Activity {
         startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT)
                                    .setType("application/geo+json")
                                    .addCategory(Intent.CATEGORY_OPENABLE)
-                                   .putExtra(Intent.EXTRA_TITLE, "FieldGrid.geojson"),
+                                   .putExtra(Intent.EXTRA_TITLE, "bmac-MavicFlightControl.geojson"),
             8);
       } catch (ActivityNotFoundException e) {
         toast("No file picker available");

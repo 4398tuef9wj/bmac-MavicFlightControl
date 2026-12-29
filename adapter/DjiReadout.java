@@ -1,4 +1,4 @@
-package media.bmac.fieldgrid;
+package media.bmac.mavicflightcontrol;
 import dji.common.flightcontroller.*;
 import dji.common.product.Model;
 import dji.sdk.flightcontroller.FlightController;
